@@ -78,14 +78,6 @@ jobs:
           mvn surefire-report:report-only
           echo "✓ Reporte generado"
 
-      - name: Publicar resultados de pruebas
-        if: always()
-        uses: EnricoMi/publish-unit-test-result-action@v2
-        with:
-          files: |
-            target/surefire-reports/TEST-*.xml
-          check_name: Resultados de Pruebas JUnit
-          comment_title: Resultados de las Pruebas
 
       - name: Verificar cobertura de métodos
         run: |
@@ -109,19 +101,116 @@ jobs:
         id: autograding
         continue-on-error: true
 
-      - name: Resumen de resultados
+      - name: Test Results Summary
         if: always()
         run: |
-          echo "========================================="
-          echo "         RESUMEN DE EVALUACIÓN          "
-          echo "========================================="
-
+          # Verificar si existen reportes de pruebas
           if [ -f target/surefire-reports/TEST-*.xml ]; then
-            echo "✓ Pruebas ejecutadas correctamente"
-          else
-            echo "✗ Error en la ejecución de pruebas"
-          fi
+            # Extraer estadísticas de los reportes XML
+            TOTAL_TESTS=$(grep -h "tests=" target/surefire-reports/TEST-*.xml | sed 's/.*tests="\([0-9]*\)".*/\1/' | head -1)
+            FAILURES=$(grep -h "failures=" target/surefire-reports/TEST-*.xml | sed 's/.*failures="\([0-9]*\)".*/\1/' | head -1)
+            ERRORS=$(grep -h "errors=" target/surefire-reports/TEST-*.xml | sed 's/.*errors="\([0-9]*\)".*/\1/' | head -1)
+            SKIPPED=$(grep -h "skipped=" target/surefire-reports/TEST-*.xml | sed 's/.*skipped="\([0-9]*\)".*/\1/' | head -1)
+            TIME=$(grep -h "time=" target/surefire-reports/TEST-*.xml | sed 's/.*time="\([0-9.]*\)".*/\1/' | head -1)
 
-          echo "========================================="
-          echo "Revise los resultados detallados arriba"
-          echo "========================================="
+            # Calcular tests exitosos
+            PASSED=$((TOTAL_TESTS - FAILURES - ERRORS - SKIPPED))
+
+            # Crear el resumen en formato markdown
+            {
+              if [ "$FAILURES" -eq 0 ] && [ "$ERRORS" -eq 0 ]; then
+                echo "## All $TOTAL_TESTS tests pass in ${TIME}s"
+              else
+                echo "## Tests completed with issues in ${TIME}s"
+              fi
+
+              echo ""
+              echo "| Metric | Count | Status | Time |"
+              echo "|--------|-------|--------|------|"
+              echo "| **$TOTAL_TESTS tests** | **$PASSED** | ✅ | **${TIME}s** ⏱️ |"
+              echo "| **1 suites** | **$FAILURES** | ❌ | |"
+              echo "| **1 files** | **$ERRORS** | ❌ | |"
+
+              if [ "$SKIPPED" -gt 0 ]; then
+                echo "| **Skipped** | **$SKIPPED** | ⏭️ | |"
+              fi
+
+              echo ""
+              echo "### 📋 Test Details"
+              echo ""
+              echo "| Test Name | Status | Time |"
+              echo "|-----------|--------|------|"
+
+              # Extraer detalles de cada test individual usando xmllint o parsing manual más robusto
+              for xml_file in target/surefire-reports/TEST-*.xml; do
+                if [ -f "$xml_file" ]; then
+                  # Obtener la clase
+                  CLASS_NAME=$(grep '<testsuite' "$xml_file" | sed 's/.*name="\([^"]*\)".*/\1/' | sed 's/.*\.//')
+
+                  # Procesar cada testcase
+                  grep '<testcase' "$xml_file" | while IFS= read -r line; do
+                    # Extraer nombre del método de test
+                    METHOD_NAME=$(echo "$line" | sed 's/.*name="\([^"]*\)".*/\1/')
+
+                    # Extraer tiempo del test
+                    TEST_TIME=$(echo "$line" | sed 's/.*time="\([^"]*\)".*/\1/' | sed 's/\([0-9]*\.[0-9]\{1,3\}\).*/\1/')
+
+                    # Crear nombre completo más legible
+                    DISPLAY_NAME=$(echo "$METHOD_NAME" | sed 's/test/Test: /' | sed 's/\([A-Z]\)/ \1/g' | sed 's/^ *//')
+
+                    # Verificar si el test falló o tuvo error
+                    if echo "$line" | grep -q '/>$'; then
+                      # Test de una línea (exitoso)
+                      echo "| \`$DISPLAY_NAME\` | ✅ | ${TEST_TIME}s |"
+                    else
+                      # Test multilínea, leer hasta encontrar </testcase>
+                      FULL_TEST=""
+                      READING=true
+
+                      # Crear un archivo temporal con el contenido del test
+                      TEMP_TEST=$(mktemp)
+                      sed -n "/<testcase.*name=\"$METHOD_NAME\"/,/<\/testcase>/p" "$xml_file" > "$TEMP_TEST"
+
+                      if grep -q '<failure\|<error' "$TEMP_TEST"; then
+                        echo "| \`$DISPLAY_NAME\` | ❌ | ${TEST_TIME}s |"
+                      else
+                        echo "| \`$DISPLAY_NAME\` | ✅ | ${TEST_TIME}s |"
+                      fi
+
+                      rm -f "$TEMP_TEST"
+                    fi
+                  done
+                fi
+              done
+
+              echo ""
+              echo "Results for commit \`$(git rev-parse --short HEAD)\`."
+            } >> $GITHUB_STEP_SUMMARY
+
+            # También mostrar en la consola
+            echo "========================================="
+            echo "         RESUMEN DE EVALUACIÓN          "
+            echo "========================================="
+
+            if [ "$FAILURES" -eq 0 ] && [ "$ERRORS" -eq 0 ]; then
+              echo "All $TOTAL_TESTS tests pass in ${TIME}s"
+            else
+              echo "Tests completed with issues in ${TIME}s"
+            fi
+
+            echo ""
+            echo "$TOTAL_TESTS tests    $PASSED ✅    ${TIME}s ⏱️"
+            echo "1 suites     $FAILURES ❌"
+            echo "1 files      $ERRORS ❌"
+
+            if [ "$SKIPPED" -gt 0 ]; then
+              echo "Skipped:     $SKIPPED ⏭️"
+            fi
+
+            echo ""
+            echo "Results for commit $(git rev-parse --short HEAD)."
+
+          else
+            echo "❌ No se encontraron reportes de pruebas" | tee -a $GITHUB_STEP_SUMMARY
+            echo "Las pruebas no se ejecutaron correctamente" | tee -a $GITHUB_STEP_SUMMARY
+          fi

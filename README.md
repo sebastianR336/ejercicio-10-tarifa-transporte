@@ -90,13 +90,31 @@ Resuelva las siguientes situaciones en papel antes de implementar:
 
 ## Objetivo 3: Implementación en Java
 
+### ¿Qué debe hacer?
+
+1. **Abrir el archivo `TarifaTransporte.java`** en el paquete `edu.eam.ingesoft.fundamentos.transporte.logica`
+2. **Completar los 5 métodos vacíos** implementando la lógica según las reglas de negocio
+3. **Verificar su implementación** ejecutando las pruebas unitarias con `mvn test`
+4. **Probar la interfaz gráfica** para validar que funciona correctamente
+5. **Asegurarse que todos los tests pasen** antes de entregar
+
 ### Métodos a Implementar
 
-1. **`calcularPrecioBase()`**: Determina el precio base según la distancia
-2. **`clasificarRuta()`**: Retorna la clasificación de la ruta (corta/media/larga)
-3. **`calcularAjuste()`**: Calcula el ajuste (descuento o incremento) según las reglas
-4. **`calcularValorFinal()`**: Retorna el precio final después de aplicar ajustes
-5. **`generarFactura()`**: Genera una factura en formato texto
+1. **`calcularPrecioBase()`**: Determine el precio base según la distancia del viaje
+2. **`clasificarRuta()`**: Retorne la clasificación de la ruta (corta/media/larga)
+3. **`calcularAjuste()`**: Calcule el ajuste (descuento o incremento) según las reglas de negocio
+4. **`calcularValorFinal()`**: Retorne el precio final después de aplicar todos los ajustes
+5. **`generarFactura()`**: Genere una factura en formato texto con todos los datos del viaje
+
+### Instrucciones Paso a Paso
+
+1. **Clone este repositorio** a su máquina local
+2. **Abra el proyecto** en IntelliJ IDEA o su IDE favorito
+3. **Navegue al archivo** `src/main/java/edu/eam/ingesoft/fundamentos/transporte/logica/TarifaTransporte.java`
+4. **Implemente cada método** siguiendo las reglas de negocio descritas arriba
+5. **Ejecute las pruebas** frecuentemente para verificar su progreso: `mvn test`
+6. **Pruebe la interfaz gráfica** para ver su implementación en acción
+7. **Commit y push** sus cambios al repositorio
 
 ### Estructura de la Factura
 
