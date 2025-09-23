@@ -1,0 +1,104 @@
+{
+  "tests": [
+    {
+      "name": "Compilación del proyecto",
+      "setup": "",
+      "run": "mvn clean compile",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Test de clasificación de rutas",
+      "setup": "mvn clean compile",
+      "run": "mvn test -Dtest=TarifaTransporteTest#testClasificacionRutaCorta,TarifaTransporteTest#testClasificacionRutaMedia,TarifaTransporteTest#testClasificacionRutaLarga",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Test de cálculo de precio base",
+      "setup": "mvn clean compile",
+      "run": "mvn test -Dtest=TarifaTransporteTest#testPrecioBaseRutaCorta,TarifaTransporteTest#testPrecioBaseRutaMedia,TarifaTransporteTest#testPrecioBaseRutaLarga",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Test de ajustes para ruta larga",
+      "setup": "mvn clean compile",
+      "run": "mvn test -Dtest=TarifaTransporteTest#testAjusteRutaLargaBusLujo,TarifaTransporteTest#testAjusteRutaLargaMinivan",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Test de ajustes para ruta corta",
+      "setup": "mvn clean compile",
+      "run": "mvn test -Dtest=TarifaTransporteTest#testAjusteRutaCortaEstudiante,TarifaTransporteTest#testAjusteRutaCortaTerceraEdad",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Test de ajustes para ruta media",
+      "setup": "mvn clean compile",
+      "run": "mvn test -Dtest=TarifaTransporteTest#testAjusteRutaMediaEquipajePesado,TarifaTransporteTest#testSinAjusteRutaMediaEquipajeLiviano",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Test de cálculo de valor final",
+      "setup": "mvn clean compile",
+      "run": "mvn test -Dtest=TarifaTransporteTest#testValorFinalSituacion1,TarifaTransporteTest#testValorFinalSituacion2,TarifaTransporteTest#testValorFinalSituacion3",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Test de generación de factura",
+      "setup": "mvn clean compile",
+      "run": "mvn test -Dtest=TarifaTransporteTest#testGenerarFactura",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Test de casos límite",
+      "setup": "mvn clean compile",
+      "run": "mvn test -Dtest=TarifaTransporteTest#testCasoLimite100km,TarifaTransporteTest#testCasoLimite300km,TarifaTransporteTest#testCasoLimitePeso20kg",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 10,
+      "points": 10
+    },
+    {
+      "name": "Test completo - Todos los tests",
+      "setup": "mvn clean compile",
+      "run": "mvn test",
+      "input": "",
+      "output": "",
+      "comparison": "included",
+      "timeout": 15,
+      "points": 10
+    }
+  ]
+}
