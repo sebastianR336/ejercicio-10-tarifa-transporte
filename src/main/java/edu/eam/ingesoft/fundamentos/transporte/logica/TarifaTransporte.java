@@ -1,5 +1,9 @@
 package edu.eam.ingesoft.fundamentos.transporte.logica;
 
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
+import java.util.Locale;
+
 /**
  * Clase que representa el sistema de tarifas de transporte intermunicipal
  * para la empresa Rápido del Norte.
@@ -22,7 +26,7 @@ public class TarifaTransporte {
      * @param tipoCliente Tipo de cliente (regular/estudiante/tercera_edad)
      */
     public TarifaTransporte(String nombrePasajero, double distancia, String tipoBus,
-                           double pesoEquipaje, String tipoCliente) {
+                            double pesoEquipaje, String tipoCliente) {
         this.nombrePasajero = nombrePasajero;
         this.distancia = distancia;
         this.tipoBus = tipoBus;
@@ -39,7 +43,12 @@ public class TarifaTransporte {
         // Ruta corta (< 100 km): $15.000
         // Ruta media (100-300 km): $30.000
         // Ruta larga (> 300 km): $50.000
-        return 0.0;
+        if ( distancia < 100 )
+            return 15000;
+        else if (distancia >=100 && distancia <= 300 )
+            return 30000;
+        else
+            return 50000;
     }
 
     /**
@@ -51,7 +60,13 @@ public class TarifaTransporte {
         // Ruta corta: menos de 100 km
         // Ruta media: entre 100 y 300 km
         // Ruta larga: más de 300 km
-        return "";
+        if ( distancia < 100 )
+            return  "Ruta corta";
+        else if (distancia >=100 && distancia <= 300 )
+            return "Ruta media";
+        else
+            return "Ruta larga";
+
     }
 
     /**
@@ -63,7 +78,31 @@ public class TarifaTransporte {
         // Para rutas largas: considerar tipo de bus
         // Para rutas cortas: considerar tipo de cliente
         // Para rutas medias: considerar peso del equipaje
-        return 0.0;
+        double precioBase = calcularPrecioBase();
+
+        switch (clasificarRuta()) {
+            case "Ruta larga":
+                switch (tipoBus) {
+                    case "lujo":
+                        return precioBase * 0.20;
+                    case "minivan":
+                        return -(precioBase * 0.15);
+                    default:
+                        return 0;
+                }
+            case "Ruta corta":
+                if (tipoCliente == "estudiante" || tipoCliente == "tercera_edad")
+                    return -(precioBase * 0.10);
+                else
+                    return 0;
+            case "Ruta media":
+                if (pesoEquipaje > 20)
+                    return 5000;
+                else
+                    return 0;
+            default:
+                return 0;
+        }
     }
 
     /**
@@ -72,8 +111,9 @@ public class TarifaTransporte {
      */
     public double calcularValorFinal() {
         // TODO: Implementar cálculo del valor final
-        // Valor final = Precio base + Ajuste
-        return 0.0;
+        // Valor final = Precio base  + Ajuste
+
+        return calcularPrecioBase() + calcularAjuste();
     }
 
     /**
@@ -84,7 +124,24 @@ public class TarifaTransporte {
         // TODO: Implementar generación de factura
         // Debe incluir: datos del pasajero, ruta, distancia, tipo de bus,
         // equipaje, precio base, ajustes y valor final
-        return "";
+        DecimalFormat formatter = new DecimalFormat("###,###");
+
+        String factura;
+        String saltoLinea = "\n";
+
+        factura = "FACTURA DE VIAJE" + saltoLinea;
+        factura = factura + saltoLinea;
+        factura = factura + "Pasajero: " + nombrePasajero + saltoLinea;
+        factura = factura + "Ruta: " + clasificarRuta() + saltoLinea;
+        factura = factura + "Distancia: " + distancia + " km" + saltoLinea;
+        factura = factura + "Tipo de bus: " + tipoBus + saltoLinea;
+        factura = factura + "Equipaje: "  + pesoEquipaje +  " kg" + saltoLinea;
+        factura = factura + saltoLinea;
+        factura = factura + "Precio base: $" + formatter.format(calcularPrecioBase()) + saltoLinea;
+        factura= factura + "Ajustes: $" + formatter.format(calcularAjuste()) + saltoLinea;
+        factura = factura + saltoLinea;
+        factura= factura + "Valor final a pagar: $" + formatter.format(calcularValorFinal());
+        return factura;
     }
 
     // Getters y Setters
